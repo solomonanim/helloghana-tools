@@ -1,0 +1,16 @@
+{
+  "name": "Hello Ghana — Student Workspace",
+  "short_name": "Hello Ghana",
+  "description": "All-in-one, zero-install browser workspace containing every tool a student needs.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1a73e8",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
