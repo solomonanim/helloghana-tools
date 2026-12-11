@@ -30,6 +30,7 @@ import {
 import { Sidebar } from "./Sidebar";
 import { BrandMark } from "./BrandMark";
 import { PromptBar } from "./PromptBar";
+import { GeminiHomeView } from "./GeminiHomeView";
 import {
   ToolsFilterModal,
   EMPTY_TOOLS_FILTER,
@@ -144,7 +145,7 @@ export function WorkspaceShell() {
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeToolId, setActiveToolId] = useState<string | null>(null);
-  const [activeCategory, setActiveCategory] = useState<ToolCategoryId | "all" | null>("all");
+  const [activeCategory, setActiveCategory] = useState<ToolCategoryId | "all" | null>(null);
   const [filterModalOpen, setFilterModalOpen] = useState(false);
   const [toolsFilter, setToolsFilter] = useState<ToolsFilterState>(EMPTY_TOOLS_FILTER);
   const [toolsSearchQuery, setToolsSearchQuery] = useState("");
@@ -465,7 +466,7 @@ export function WorkspaceShell() {
     toolBackHandlerRef.current = null;
     lastCategoryRef.current = null;
     setActiveToolId(null);
-    setActiveCategory("all");
+    setActiveCategory(null);
     setActiveAdminSection(null);
     setCommunityOpen(false);
     setChatMessages([]);
@@ -596,8 +597,8 @@ export function WorkspaceShell() {
   const activeTool = activeToolId ? getToolById(activeToolId) : null;
   const ActiveToolComponent = activeTool?.component;
 
-  const isHomeView = false;
-  const isDirectoryView = !activeTool && !activeAdminSection && !communityOpen && chatMessages.length === 0;
+  const isHomeView = !activeTool && !activeCategory && !activeAdminSection && !communityOpen && chatMessages.length === 0;
+  const isDirectoryView = !activeTool && !!activeCategory && !activeAdminSection && !communityOpen && chatMessages.length === 0;
   const isPortalLandingOnly = false;
 
   const effectiveCategories =
@@ -758,7 +759,7 @@ export function WorkspaceShell() {
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-white dark:bg-[#131314] text-[#1f1f1f] dark:text-[#e3e3e3]">
       {/* Left Collapsible Sidebar (hidden on landing home, about/support, and guest shared form mode) */}
-      {!(sharedFormMode && !currentUser) && !isPortalLandingOnly && (
+      {!(sharedFormMode && !currentUser) && !isPortalLandingOnly && !isHomeView && (
         <Sidebar
           expanded={sidebarExpanded}
           onToggleExpand={() => setSidebarExpanded((v) => !v)}
@@ -815,9 +816,8 @@ export function WorkspaceShell() {
 
       {/* Main Content Area */}
       <main className={`relative flex-1 flex flex-col h-screen min-w-0 overflow-hidden ${isHomeView || activeTool ? "pt-0 md:pt-0" : "pt-16 md:pt-0"}`}>
-        {/* Top Floating Bar (hidden on tool detail pages and in full-screen shared form respondent mode for guests) */}
-        {/* Top Floating Bar (hidden on tool detail pages, portal landing, and guest shared form mode) */}
-        {!(sharedFormMode && !currentUser) && !activeTool && !isPortalLandingOnly && (
+        {/* Top Floating Bar (hidden on tool detail pages, home view, portal landing, and guest shared form mode) */}
+        {!(sharedFormMode && !currentUser) && !activeTool && !isPortalLandingOnly && !isHomeView && (
           <header className={`${isHomeView ? "hidden md:flex" : "flex"} fixed top-0 inset-x-0 md:sticky bg-transparent ${isHomeView ? "md:bg-transparent md:dark:bg-transparent" : "md:bg-white/95 md:dark:bg-[#131314]/95 md:backdrop-blur-md"} pointer-events-none md:pointer-events-auto items-center justify-between px-4 md:px-6 py-3 z-30 shrink-0`}>
           <div className="flex items-center gap-2 min-w-0 pointer-events-auto">
             {/* Mobile Hamburger */}
@@ -1029,6 +1029,32 @@ export function WorkspaceShell() {
               </div>
             </div>
           </div>
+        )}
+
+        {/* VIEW 1: FULL GEMINI-STYLE HOME PAGE (NO SIDEBAR) */}
+        {isHomeView && (
+          <GeminiHomeView
+            onPromptSubmit={handlePromptSubmit}
+            onSelectTool={(id, f) => openTool(id, f)}
+            onSelectCategory={handleSelectCategory}
+            onOpenCommunity={() => {
+              setActiveToolId(null);
+              setActiveCategory(null);
+              setActiveAdminSection(null);
+              setChatMessages([]);
+              setCommunityOpen(true);
+            }}
+            onSelectAdminSection={handleSelectAdminSection}
+            onInstallApp={handleInstallApp}
+            onToggleTheme={handleToggleTheme}
+            onProfileClick={handleProfileClick}
+            selectedMode={selectedMode}
+            onChangeMode={setSelectedMode}
+            theme={theme}
+            currentUser={currentUser}
+            currentUserPlanName={activePlanName}
+            isOffline={isOffline}
+          />
         )}
 
         {/* VIEW 2: CATEGORIZED TOOL DIRECTORY GRID */}
@@ -1447,8 +1473,8 @@ export function WorkspaceShell() {
             </div>
           </div>
         )}
-        {/* Sticky Hanging Mobile Bottom Dock (Home, Search, Profile + All Tools '+'; hidden inside tool pages, portal landing, and views with a sticky bottom PromptBar) */}
-        {!(sharedFormMode && !currentUser) && !activeTool && !activeCategory && chatMessages.length === 0 && !isPortalLandingOnly && (
+        {/* Sticky Hanging Mobile Bottom Dock (Home, Search, Profile + All Tools '+'; hidden inside tool pages, home view, portal landing, and views with a sticky bottom PromptBar) */}
+        {!(sharedFormMode && !currentUser) && !activeTool && !activeCategory && chatMessages.length === 0 && !isPortalLandingOnly && !isHomeView && (
           <div className="md:hidden fixed bottom-4 inset-x-0 z-40 flex items-center justify-center gap-2.5 px-4 pointer-events-none">
             <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-white/95 dark:bg-[#1e1f20]/95 backdrop-blur-md border border-gray-200/80 dark:border-white/10 shadow-[0_8px_28px_rgba(15,23,42,0.12)] px-2 py-1.5">
               <button
