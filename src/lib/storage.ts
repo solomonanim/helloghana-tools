@@ -17,6 +17,28 @@ const DB_VERSION = 1;
 const STORE_PROJECTS = "projects";
 const STORE_KV = "kv";
 
+const GLOBAL_KV_KEYS = new Set([
+  "theme",
+  "dataSaver",
+  "hg_community_posts",
+  "hg_community_events",
+  "hg_admin_users",
+  "hg_pricing_plans",
+  "hg_payment_records",
+  "hg_signin_events",
+]);
+
+let activeStorageUid: string | null = null;
+
+export function setActiveStorageUser(uid: string | null): void {
+  activeStorageUid = uid || null;
+}
+
+function scopeKVKey(key: string): string {
+  if (GLOBAL_KV_KEYS.has(key)) return key;
+  return activeStorageUid ? `u:${activeStorageUid}:${key}` : `guest:${key}`;
+}
+
 const DEMO_PROJECT_IDS = [
   "seed-knust-cwa",
   "seed-bio-lab",
@@ -99,15 +121,16 @@ export async function deleteProject(id: string): Promise<void> {
 }
 
 export async function getKV<T>(key: string, fallback: T): Promise<T> {
+  const scopedKey = scopeKVKey(key);
   try {
     const db = await getDB();
     if (!db) return fallback;
-    const val = await db.get(STORE_KV, key);
+    const val = await db.get(STORE_KV, scopedKey);
     return val !== undefined ? (val as T) : fallback;
   } catch {
     if (typeof window !== "undefined") {
       try {
-        const raw = localStorage.getItem(`hg_${key}`);
+        const raw = localStorage.getItem(`hg_${scopedKey}`);
         if (raw) return JSON.parse(raw) as T;
       } catch {
         // ignore
@@ -118,17 +141,18 @@ export async function getKV<T>(key: string, fallback: T): Promise<T> {
 }
 
 export async function setKV<T>(key: string, value: T): Promise<void> {
+  const scopedKey = scopeKVKey(key);
   try {
     const db = await getDB();
     if (db) {
-      await db.put(STORE_KV, value, key);
+      await db.put(STORE_KV, value, scopedKey);
     }
   } catch {
     // ignore
   }
   if (typeof window !== "undefined") {
     try {
-      localStorage.setItem(`hg_${key}`, JSON.stringify(value));
+      localStorage.setItem(`hg_${scopedKey}`, JSON.stringify(value));
     } catch {
       // ignore
     }

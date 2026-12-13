@@ -77,6 +77,7 @@ import {
   deleteProject,
   getKV,
   setKV,
+  setActiveStorageUser,
   type SavedProject,
 } from "@/lib/storage";
 import { cn } from "@/lib/utils";
@@ -197,6 +198,7 @@ export function WorkspaceShell() {
     const unsubAuth = onAuthStateChanged(auth, async (fbUser) => {
       const requestId = ++authRequestId;
       if (fbUser) {
+        setActiveStorageUser(fbUser.uid);
         const mapped: AuthUser = {
           id: fbUser.uid,
           name: fbUser.displayName || fbUser.email?.split("@")[0] || "User",
@@ -225,6 +227,7 @@ export function WorkspaceShell() {
         });
         setProjects(Array.from(mergedMap.values()).sort((a, b) => b.updatedAt - a.updatedAt));
       } else {
+        setActiveStorageUser(null);
         setCurrentUser(null);
         setProjects([]);
         setCurrentUserPlan("free");
@@ -420,6 +423,7 @@ export function WorkspaceShell() {
   );
 
   const handleAuthSuccess = async (user: AuthUser) => {
+    setActiveStorageUser(user.id);
     setCurrentUser(user);
     const adminFlag = isAdminUser(user.id);
     const profile = adminFlag ? null : await getManagedUser(user.id);
@@ -440,6 +444,7 @@ export function WorkspaceShell() {
     } catch {
       // ignore offline signOut errors
     }
+    setActiveStorageUser(null);
     setCurrentUser(null);
     setActiveToolId(null);
     setActiveCategory(null);
@@ -1387,6 +1392,7 @@ export function WorkspaceShell() {
                     }
                   >
                     <ActiveToolComponent
+                      key={`${activeTool.id}:${currentUser?.id || "guest"}`}
                       attachedFiles={attachedFiles}
                       initialPrompt={initialPrompt}
                       onSaveProject={handleSaveProject}
