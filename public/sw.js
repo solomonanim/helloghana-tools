@@ -1,5 +1,5 @@
-const CACHE_NAME = "hello-ghana-v2";
-const PRECACHE_URLS = ["/", "/manifest.json", "/icon.svg"];
+const CACHE_NAME = "hello-ghana-v3";
+const PRECACHE_URLS = ["/", "/manifest.json", "/Toolx%20%20-%20HelloGhana%20-%20Logo.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

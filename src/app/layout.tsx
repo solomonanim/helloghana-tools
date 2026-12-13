@@ -43,9 +43,9 @@ export const metadata: Metadata = {
     "Your all-in-one productivity, studio, and campus toolkit: mark scripts, edit DOCX/PDFs, spreadsheets, slides, graphics, and videos.",
   manifest: "/manifest.json",
   icons: {
-    icon: "/HelloGhana.svg",
-    shortcut: "/HelloGhana.svg",
-    apple: "/HelloGhana.png",
+    icon: "/Toolx%20%20-%20HelloGhana%20-%20Logo.svg",
+    shortcut: "/Toolx%20%20-%20HelloGhana%20-%20Logo.svg",
+    apple: "/Toolx%20%20-%20HelloGhana%20-%20Logo.png",
   },
 };
 
