@@ -17,6 +17,7 @@ import {
   Info,
 } from "lucide-react";
 import { getKV, setKV } from "../lib/storage";
+import { listCommunityPosts, saveCommunityPost } from "../lib/cloudStorage";
 import { cn } from "../lib/utils";
 
 type PostCategory = "Discussions" | "Blogs" | "Events" | "Ideas" | "KBs" | "Groups";
@@ -168,39 +169,61 @@ export default function CommunityHubView({
   const [newCategory, setNewCategory] = useState<PostCategory>("Discussions");
   const [newTags, setNewTags] = useState("");
   const [newBody, setNewBody] = useState("");
+  const [guestName, setGuestName] = useState("");
 
   useEffect(() => {
-    getKV<CommunityPost[]>("hg_community_posts", STARTER_POSTS).then((saved: CommunityPost[]) => {
-      if (Array.isArray(saved) && saved.length > 0) setPosts(saved);
+    Promise.all([
+      getKV<CommunityPost[]>("hg_community_posts", STARTER_POSTS),
+      listCommunityPosts<CommunityPost>(),
+    ]).then(([localSaved, cloudSaved]) => {
+      const mergedMap = new Map<string, CommunityPost>();
+      const localList = Array.isArray(localSaved) && localSaved.length > 0 ? localSaved : STARTER_POSTS;
+      localList.forEach((p) => mergedMap.set(p.id, p));
+      if (Array.isArray(cloudSaved)) {
+        cloudSaved.forEach((p) => {
+          if (p && p.id) mergedMap.set(p.id, p);
+        });
+      }
+      setPosts(Array.from(mergedMap.values()));
     });
     getKV<CommunityEvent[]>("hg_community_events", DEFAULT_UPCOMING_EVENTS).then((savedEv: CommunityEvent[]) => {
       if (Array.isArray(savedEv)) setEvents(savedEv);
     });
   }, []);
 
-  const persistPosts = (next: CommunityPost[]) => {
+  const persistPosts = (next: CommunityPost[], changedPost?: CommunityPost) => {
     setPosts(next);
     setKV("hg_community_posts", next);
+    if (changedPost) {
+      saveCommunityPost(changedPost);
+    }
   };
 
   const handleToggleLike = (id: string) => {
-    const next = posts.map((p) =>
-      p.id === id
-        ? { ...p, liked: !p.liked, likes: p.liked ? Math.max(0, p.likes - 1) : p.likes + 1 }
-        : p
-    );
-    persistPosts(next);
+    let updatedPost: CommunityPost | undefined;
+    const next = posts.map((p) => {
+      if (p.id !== id) return p;
+      updatedPost = {
+        ...p,
+        liked: !p.liked,
+        likes: p.liked ? Math.max(0, p.likes - 1) : p.likes + 1,
+      };
+      return updatedPost;
+    });
+    persistPosts(next, updatedPost);
   };
 
   const handleCreatePost = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim() || !newBody.trim()) return;
+    const resolvedAuthor =
+      currentUserName?.trim() || guestName.trim() || "Guest";
     const created: CommunityPost = {
       id: `post-${Date.now()}`,
       title: newTitle.trim(),
       body: newBody.trim(),
-      author: currentUserName?.trim() || "Student_Member",
-      role: "Community Member",
+      author: resolvedAuthor,
+      role: isSignedIn ? "Community Member" : "Guest",
       category: newCategory,
       tags: newTags
         .split(",")
@@ -215,7 +238,7 @@ export default function CommunityHubView({
       likes: 0,
       replies: [],
     };
-    persistPosts([created, ...posts]);
+    persistPosts([created, ...posts], created);
     setNewTitle("");
     setNewTags("");
     setNewBody("");
@@ -224,23 +247,26 @@ export default function CommunityHubView({
 
   const handleAddReply = (postId: string) => {
     if (!replyText.trim()) return;
-    const next = posts.map((p) =>
-      p.id === postId
-        ? {
-            ...p,
-            replies: [
-              ...p.replies,
-              {
-                id: `r-${Date.now()}`,
-                author: currentUserName?.trim() || "Student_Member",
-                text: replyText.trim(),
-                createdAt: "Just now",
-              },
-            ],
-          }
-        : p
-    );
-    persistPosts(next);
+    const resolvedAuthor =
+      currentUserName?.trim() || guestName.trim() || "Guest";
+    let updatedPost: CommunityPost | undefined;
+    const next = posts.map((p) => {
+      if (p.id !== postId) return p;
+      updatedPost = {
+        ...p,
+        replies: [
+          ...p.replies,
+          {
+            id: `r-${Date.now()}`,
+            author: resolvedAuthor,
+            text: replyText.trim(),
+            createdAt: "Just now",
+          },
+        ],
+      };
+      return updatedPost;
+    });
+    persistPosts(next, updatedPost);
     setReplyText("");
   };
 
@@ -384,11 +410,9 @@ export default function CommunityHubView({
           {/* Community Hub Action Card */}
           <div className="rounded-xl border border-gray-200/80 dark:border-white/10 bg-white dark:bg-[#1e1f20] p-5 shadow-xs space-y-3">
             <p className="text-[13px] text-gray-700 dark:text-gray-300 leading-relaxed">
-              {isSignedIn
-                ? "Share ideas, ask questions, or start a study discussion with the Hello Ghana community."
-                : "Community Hub. Sign in to like, participate, or start a conversation."}
+              Share ideas, ask questions, or start a study discussion with the community — guests welcome.
             </p>
-            {isSignedIn ? (
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setComposerOpen(true)}
@@ -396,15 +420,16 @@ export default function CommunityHubView({
               >
                 <Plus className="w-3.5 h-3.5" /> Start a conversation
               </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onRequireAuth}
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg text-xs font-semibold bg-[#fde293] hover:bg-[#fbd56a] text-gray-900"
-              >
-                Sign in
-              </button>
-            )}
+              {!isSignedIn && (
+                <button
+                  type="button"
+                  onClick={onRequireAuth}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium border border-gray-200 dark:border-white/15 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-white/10"
+                >
+                  Sign in
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Upcoming Events (Desktop >= lg) */}
@@ -514,6 +539,14 @@ export default function CommunityHubView({
                 <X className="w-4 h-4" />
               </button>
             </div>
+            {!isSignedIn && (
+              <input
+                value={guestName}
+                onChange={(e) => setGuestName(e.target.value)}
+                placeholder="Your name (optional, defaults to Guest)"
+                className="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-white/10 bg-transparent text-xs outline-none focus:border-amber-400"
+              />
+            )}
             <input
               required
               value={newTitle}
@@ -599,22 +632,36 @@ export default function CommunityHubView({
                 )}
               </div>
             </div>
-            <div className="p-4 border-t border-gray-200/80 dark:border-white/10 flex items-center gap-2">
-              <input
-                value={replyText}
-                onChange={(e) => setReplyText(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleAddReply(selectedPost.id)}
-                placeholder="Write a reply..."
-                className="flex-1 px-3.5 py-2 rounded-full border border-gray-200 dark:border-white/10 bg-transparent text-xs outline-none focus:border-amber-400"
-              />
-              <button
-                type="button"
-                onClick={() => handleAddReply(selectedPost.id)}
-                className="inline-flex items-center gap-1 px-4 py-2 rounded-full text-xs font-semibold bg-[#fde293] hover:bg-[#fbd56a] text-gray-900"
-              >
-                <Send className="w-3.5 h-3.5" /> Reply
-              </button>
-            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleAddReply(selectedPost.id);
+              }}
+              className="p-4 border-t border-gray-200/80 dark:border-white/10 space-y-2"
+            >
+              {!isSignedIn && (
+                <input
+                  value={guestName}
+                  onChange={(e) => setGuestName(e.target.value)}
+                  placeholder="Your name (optional, defaults to Guest)"
+                  className="w-full px-3.5 py-1.5 rounded-full border border-gray-200 dark:border-white/10 bg-transparent text-xs outline-none focus:border-amber-400"
+                />
+              )}
+              <div className="flex items-center gap-2">
+                <input
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  placeholder="Write a reply..."
+                  className="flex-1 px-3.5 py-2 rounded-full border border-gray-200 dark:border-white/10 bg-transparent text-xs outline-none focus:border-amber-400"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1 px-4 py-2 rounded-full text-xs font-semibold bg-[#fde293] hover:bg-[#fbd56a] text-gray-900"
+                >
+                  <Send className="w-3.5 h-3.5" /> Reply
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

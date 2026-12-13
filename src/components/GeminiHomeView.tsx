@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import {
+  ChevronDown,
   Download,
   Image as ImageIcon,
   LayoutGrid,
@@ -102,6 +103,7 @@ export function GeminiHomeView({
 }: GeminiHomeViewProps) {
   const [query, setQuery] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const initials = currentUser?.name
@@ -177,12 +179,79 @@ export function GeminiHomeView({
         </nav>
       </aside>
 
-      {/* Mobile Top-Left Brand Pill */}
-      <div className="md:hidden fixed top-4 left-4 z-30 flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 dark:bg-[#1e1f20]/95 border border-gray-200/80 dark:border-white/10 shadow-xs">
-        <BrandMark size={24} />
-        <span className="text-[13px] font-bold tracking-tight text-gray-900 dark:text-white">
-          Toolx
-        </span>
+      {/* Mobile Top-Left Brand Pill + Compact Menu Dropdown */}
+      <div className="md:hidden fixed top-4 left-4 z-40">
+        <button
+          type="button"
+          onClick={() => setMobileNavOpen((v) => !v)}
+          aria-expanded={mobileNavOpen}
+          aria-label="Toggle navigation menu"
+          className="h-9 flex items-center gap-2 pl-2 pr-3 rounded-full bg-white/95 dark:bg-[#1e1f20]/95 backdrop-blur-md border border-gray-200/80 dark:border-white/10 shadow-xs text-gray-900 dark:text-white"
+        >
+          <BrandMark size={24} />
+          <span className="text-[13px] font-bold tracking-tight">Toolx</span>
+          <ChevronDown className={cn("w-3.5 h-3.5 text-gray-400 transition-transform", mobileNavOpen && "rotate-180")} />
+        </button>
+
+        {mobileNavOpen && (
+          <div className="mt-2 w-[176px] rounded-2xl bg-white/95 dark:bg-[#1e1f20]/95 backdrop-blur-md border border-gray-200/80 dark:border-white/10 shadow-xl p-2 flex flex-col gap-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileNavOpen(false);
+                onSelectCategory("all");
+              }}
+              className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100/80 dark:hover:bg-white/10 text-left"
+            >
+              <LayoutGrid className="w-4 h-4 text-gray-400" />
+              <span>All Tools</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileNavOpen(false);
+                onOpenCommunity();
+              }}
+              className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100/80 dark:hover:bg-white/10 text-left"
+            >
+              <Users className="w-4 h-4 text-gray-400" />
+              <span>Community</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileNavOpen(false);
+                onSelectAdminSection("pricing");
+              }}
+              className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100/80 dark:hover:bg-white/10 text-left"
+            >
+              <Wallet className="w-4 h-4 text-gray-400" />
+              <span>Plans</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileNavOpen(false);
+                onInstallApp();
+              }}
+              className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100/80 dark:hover:bg-white/10 text-left"
+            >
+              <Download className="w-4 h-4 text-gray-400" />
+              <span>Get App</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileNavOpen(false);
+                onProfileClick();
+              }}
+              className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100/80 dark:hover:bg-white/10 text-left"
+            >
+              <Settings className="w-4 h-4 text-gray-400" />
+              <span>Settings</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Top-Right Floating Controls */}

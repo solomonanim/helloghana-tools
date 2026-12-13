@@ -808,26 +808,6 @@ export function WorkspaceShell() {
         />
       )}
 
-      {isHomeView && !isPortalLandingOnly && !(sharedFormMode && !currentUser) && (
-        <div className="md:hidden fixed inset-x-3 top-3 z-40 flex justify-between pointer-events-none">
-          <button
-            onClick={() => setMobileMenuOpen(true)}
-            className="pointer-events-auto w-10 h-10 rounded-full bg-white/95 dark:bg-[#1e1f20]/95 border border-gray-200/70 dark:border-white/10 shadow-sm flex items-center justify-center text-gray-700 dark:text-gray-200"
-            aria-label="Open menu"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-          <button
-            onClick={handleToggleTheme}
-            title={theme === "dark" ? "Switch to Light mode" : "Switch to Dark mode"}
-            aria-label="Toggle color mode"
-            className="pointer-events-auto w-10 h-10 rounded-full bg-white/95 dark:bg-[#1e1f20]/95 border border-gray-200/70 dark:border-white/10 shadow-sm flex items-center justify-center text-gray-700 dark:text-gray-200 transition-colors"
-          >
-            {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
-        </div>
-      )}
-
       {/* Main Content Area */}
       <main className="relative flex-1 flex flex-col h-screen min-w-0 overflow-hidden pt-0">
         {/* Mobile Hamburger (only visible on mobile when sidebar is hidden) */}

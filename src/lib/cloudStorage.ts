@@ -68,3 +68,31 @@ export async function deleteCloudProject(uid: string, projectId: string) {
     // Offline fallback
   }
 }
+
+export async function listCommunityPosts<T>(): Promise<T[]> {
+  try {
+    const q = query(
+      collection(db, "community_posts"),
+      orderBy("createdTs", "desc")
+    );
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => d.data() as T);
+  } catch {
+    return [];
+  }
+}
+
+export async function saveCommunityPost<T extends { id: string }>(post: T) {
+  try {
+    await setDoc(
+      doc(db, "community_posts", post.id),
+      {
+        ...post,
+        createdTs: (post as { createdTs?: number }).createdTs || Date.now(),
+      },
+      { merge: true }
+    );
+  } catch {
+    // Offline or rules fallback: persisted locally in IndexedDB
+  }
+}
