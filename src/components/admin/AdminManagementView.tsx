@@ -336,7 +336,7 @@ export function AdminManagementView({
     .reduce((sum, p) => sum + p.amountGhs, 0);
 
   return (
-    <div className="rounded-2xl bg-white dark:bg-[#1e1f20] border border-gray-200/80 dark:border-white/10 shadow-sm flex flex-col overflow-hidden min-h-full">
+    <div className="rounded-2xl bg-transparent border border-gray-200/80 dark:border-white/10 shadow-sm flex flex-col overflow-hidden min-h-full">
       {/* Top Toast */}
       {toast && (
         <div className="fixed top-16 right-6 z-[110] flex items-center gap-2 px-4 py-2 rounded-full bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-medium shadow-xl">
@@ -592,7 +592,7 @@ export function AdminManagementView({
 
       {/* ==================== SECTION 2: BILLING & PLANS (MATCHING SCREENSHOT!) ==================== */}
       {section === "pricing" && (
-        <div className="p-6 sm:p-8 space-y-6 overflow-y-auto flex-1 bg-white dark:bg-[#1e1f20]">
+        <div className="p-6 sm:p-8 space-y-6 overflow-y-auto flex-1 bg-transparent">
           {/* Header Row matching Screenshot */}
           <div className="flex flex-wrap items-center justify-between gap-4 max-w-6xl mx-auto">
             <div className="space-y-1.5">

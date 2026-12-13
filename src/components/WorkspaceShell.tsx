@@ -254,7 +254,14 @@ export function WorkspaceShell() {
       e.preventDefault();
       setInstallPrompt(e as BeforeInstallPromptEvent);
     };
+    const onAppInstalled = () => {
+      setInstallPrompt(null);
+      setWelcomeOpen(false);
+      setSaveToast("Hello Ghana installed on your device!");
+      setTimeout(() => setSaveToast(null), 3200);
+    };
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
+    window.addEventListener("appinstalled", onAppInstalled);
 
     // Cmd/Ctrl + K opens Search Modal
     const onKeyDown = (e: KeyboardEvent) => {
@@ -269,20 +276,11 @@ export function WorkspaceShell() {
     };
     window.addEventListener("keydown", onKeyDown);
 
-    // Register Service Worker only in production; unregister stale SW on localhost dev
+    // Register Service Worker so PWA installability works across environments (sw.js skips localhost caching)
     if ("serviceWorker" in navigator) {
-      const isLocalhost =
-        window.location.hostname === "localhost" ||
-        window.location.hostname === "127.0.0.1";
-      if (isLocalhost) {
-        navigator.serviceWorker.getRegistrations().then((regs) => {
-          regs.forEach((r) => r.unregister());
-        });
-      } else {
-        navigator.serviceWorker.register("/sw.js").catch(() => {
-          // ignore if unavailable
-        });
-      }
+      navigator.serviceWorker.register("/sw.js").catch(() => {
+        // ignore if unavailable
+      });
     }
 
     // Restore active tool, category, or management section from URL query params on refresh
@@ -314,6 +312,7 @@ export function WorkspaceShell() {
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOffline);
       window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+      window.removeEventListener("appinstalled", onAppInstalled);
       window.removeEventListener("keydown", onKeyDown);
       authRequestId += 1;
       unsubAuth();
@@ -355,9 +354,24 @@ export function WorkspaceShell() {
   };
 
   const handleInstallApp = async () => {
+    const isStandalone =
+      typeof window !== "undefined" &&
+      (window.matchMedia("(display-mode: standalone)").matches ||
+        (window.navigator as Navigator & { standalone?: boolean }).standalone === true);
+    if (isStandalone) {
+      setSaveToast("Hello Ghana is already installed on this device");
+      setTimeout(() => setSaveToast(null), 3000);
+      return;
+    }
     if (installPrompt) {
       await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
       setInstallPrompt(null);
+      if (choice.outcome === "accepted") {
+        setWelcomeOpen(false);
+        setSaveToast("Installing Hello Ghana on your device...");
+        setTimeout(() => setSaveToast(null), 3000);
+      }
     } else {
       setWelcomeOpen(true);
     }
@@ -757,7 +771,7 @@ export function WorkspaceShell() {
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-white dark:bg-[#131314] text-[#1f1f1f] dark:text-[#e3e3e3]">
+    <div className="flex h-screen w-screen overflow-hidden bg-transparent text-[#1f1f1f] dark:text-[#e3e3e3]">
       {/* Left Collapsible Sidebar (hidden on landing home, about/support, and guest shared form mode) */}
       {!(sharedFormMode && !currentUser) && !isPortalLandingOnly && !isHomeView && (
         <Sidebar
@@ -815,54 +829,16 @@ export function WorkspaceShell() {
       )}
 
       {/* Main Content Area */}
-      <main className={`relative flex-1 flex flex-col h-screen min-w-0 overflow-hidden ${isHomeView || activeTool ? "pt-0 md:pt-0" : "pt-16 md:pt-0"}`}>
-        {/* Top Floating Bar (hidden on tool detail pages, home view, portal landing, and guest shared form mode) */}
+      <main className="relative flex-1 flex flex-col h-screen min-w-0 overflow-hidden pt-0">
+        {/* Mobile Hamburger (only visible on mobile when sidebar is hidden) */}
         {!(sharedFormMode && !currentUser) && !activeTool && !isPortalLandingOnly && !isHomeView && (
-          <header className={`${isHomeView ? "hidden md:flex" : "flex"} fixed top-0 inset-x-0 md:sticky bg-transparent ${isHomeView ? "md:bg-transparent md:dark:bg-transparent" : "md:bg-white/95 md:dark:bg-[#131314]/95 md:backdrop-blur-md"} pointer-events-none md:pointer-events-auto items-center justify-between px-4 md:px-6 py-3 z-30 shrink-0`}>
-          <div className="flex items-center gap-2 min-w-0 pointer-events-auto">
-            {/* Mobile Hamburger */}
-            <button
-              onClick={() => setMobileMenuOpen(true)}
-              className="md:hidden w-10 h-10 rounded-full bg-white/95 dark:bg-[#1e1f20]/95 border border-gray-200/70 dark:border-white/10 shadow-sm flex items-center justify-center text-gray-700 dark:text-gray-200"
-              aria-label="Open menu"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-
-            {activeCategory ? (
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handleNewWorkspace}
-                  className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 dark:text-gray-400 "
-                  title="Back to Home"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                </button>
-                <span className="text-[15px] font-medium text-gray-800 dark:text-gray-200">
-                  {activeCategory === "all"
-                    ? "All Tools"
-                    : TOOL_CATEGORIES.find((c) => c.id === activeCategory)?.name}
-                </span>
-              </div>
-            ) : null}
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0 pointer-events-auto">
-            {isOffline && (
-              <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300">
-                Offline Ready
-              </span>
-            )}
-            <button
-              onClick={handleToggleTheme}
-              title={theme === "dark" ? "Switch to Light mode" : "Switch to Dark mode"}
-              aria-label="Toggle color mode"
-              className="md:hidden w-10 h-10 rounded-full bg-white/95 dark:bg-[#1e1f20]/95 border border-gray-200/70 dark:border-white/10 shadow-sm flex items-center justify-center text-gray-700 dark:text-gray-200 transition-colors"
-            >
-              {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
-          </div>
-        </header>
+          <button
+            onClick={() => setMobileMenuOpen(true)}
+            className="md:hidden fixed top-3 left-3 z-40 w-10 h-10 rounded-full bg-white/95 dark:bg-[#1e1f20]/95 border border-gray-200/70 dark:border-white/10 shadow-sm flex items-center justify-center text-gray-700 dark:text-gray-200"
+            aria-label="Open menu"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
         )}
 
         {/* Save confirmation toast */}
@@ -1399,7 +1375,7 @@ export function WorkspaceShell() {
         {/* VIEW 5: ADMIN MANAGEMENT / BILLING & PLANS */}
         {activeAdminSection && (
           <div className="flex-1 flex flex-col min-h-0">
-            <div className="flex-1 min-h-0 overflow-hidden bg-white dark:bg-[#161718]">
+            <div className="flex-1 min-h-0 overflow-hidden bg-transparent">
               <div className="hg-tool-frame h-full w-full">
                 <AdminManagementView
                   section={activeAdminSection}
@@ -1428,13 +1404,13 @@ export function WorkspaceShell() {
 
         {/* VIEW 4: ACTIVE INTERACTIVE TOOL WORKSPACE + FLOATING PROMPT BAR */}
         {activeTool && ActiveToolComponent && (
-          <div className="relative flex-1 flex flex-col min-h-0 bg-white dark:bg-[#161718]">
+          <div className="relative flex-1 flex flex-col min-h-0 bg-transparent">
             <button
               type="button"
               onClick={handleToolBack}
               title="Back"
               aria-label="Back"
-              className="absolute top-5 left-3 z-50 w-8 h-8 rounded-full bg-white/95 dark:bg-[#1e1f20]/95 border border-gray-200/80 dark:border-white/15 shadow-md hover:bg-gray-100 dark:hover:bg-white/15 flex items-center justify-center text-gray-700 dark:text-gray-200 transition-colors"
+              className="absolute top-3 left-3 z-50 w-8 h-8 rounded-full bg-white/95 dark:bg-[#1e1f20]/95 border border-gray-200/80 dark:border-white/15 shadow-md hover:bg-gray-100 dark:hover:bg-white/15 flex items-center justify-center text-gray-700 dark:text-gray-200 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -1557,10 +1533,9 @@ export function WorkspaceShell() {
       <WelcomeModal
         open={welcomeOpen}
         onClose={() => setWelcomeOpen(false)}
-        onExplore={() => {
-          setWelcomeOpen(false);
-          handleSelectCategory("all");
-        }}
+        onExplore={() => setWelcomeOpen(false)}
+        canInstallNative={!!installPrompt}
+        onInstallNative={handleInstallApp}
       />
       <SettingsModal
         open={settingsOpen}

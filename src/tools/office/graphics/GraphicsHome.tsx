@@ -64,9 +64,9 @@ export function GraphicsHome({
   );
 
   return (
-    <div className="rounded-2xl bg-white dark:bg-[#1e1f20] border border-gray-200/80 dark:border-white/10 shadow-sm overflow-hidden min-h-[600px]">
+    <div className="rounded-2xl bg-transparent border border-gray-200/80 dark:border-white/10 shadow-sm overflow-hidden min-h-[600px]">
       {/* Top "Start a new image" Section matching screenshot */}
-      <div className="bg-[#fafafa] dark:bg-[#1b1c1e] pl-14 pr-6 py-7 border-b border-gray-200/70 dark:border-white/10">
+      <div className="bg-white/45 dark:bg-[#1b1c1e]/45 pl-14 pr-6 py-7 border-b border-gray-200/70 dark:border-white/10">
         <div className="w-full space-y-4">
           <h2 className="text-sm font-medium text-gray-700 dark:text-gray-200">
             Start a new image

@@ -111,9 +111,17 @@ export function Sidebar({
           <RailButton
             icon={<Home className="w-[18px] h-[18px]" />}
             label="Home"
-            active={!activeToolId && activeCategory === "all" && !activeAdminSection && !communityOpen}
+            active={!activeToolId && !activeCategory && !activeAdminSection && !communityOpen}
             onClick={onNewWorkspace}
           />
+          {onOpenCommunity && (
+            <RailButton
+              icon={<Users className="w-[18px] h-[18px]" />}
+              label="Community"
+              active={!!communityOpen}
+              onClick={onOpenCommunity}
+            />
+          )}
           <RailButton
             icon={<LayoutGrid className="w-[18px] h-[18px]" />}
             label="Tools"
@@ -258,7 +266,7 @@ export function Sidebar({
             }}
             className={cn(
               "w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13.5px] font-medium ",
-              !activeToolId && activeCategory === "all" && !activeAdminSection && !communityOpen
+              !activeToolId && !activeCategory && !activeAdminSection && !communityOpen
                 ? "bg-[#eceef1] dark:bg-white/10 text-gray-900 dark:text-white"
                 : "text-gray-700 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-white/5"
             )}
@@ -266,6 +274,24 @@ export function Sidebar({
             <Home className="w-[17px] h-[17px]" />
             <span>Home</span>
           </button>
+
+          {onOpenCommunity && (
+            <button
+              onClick={() => {
+                onOpenCommunity();
+                onCloseMobile();
+              }}
+              className={cn(
+                "w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13.5px] ",
+                communityOpen
+                  ? "bg-[#eceef1] dark:bg-white/10 text-gray-900 dark:text-white font-medium"
+                  : "text-gray-700 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-white/5"
+              )}
+            >
+              <Users className="w-[17px] h-[17px] text-gray-500" />
+              <span>Community</span>
+            </button>
+          )}
 
           <button
             onClick={() => {

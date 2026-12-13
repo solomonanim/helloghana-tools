@@ -274,7 +274,7 @@ export function DocsHome({
     .sort((a, b) => (sortAlpha ? a.title.localeCompare(b.title) : b.updatedAt - a.updatedAt));
 
   return (
-    <div className="bg-white dark:bg-[#1e1f20] rounded-2xl border border-gray-200/80 dark:border-white/10 overflow-hidden shadow-xs">
+    <div className="bg-transparent rounded-2xl border border-gray-200/80 dark:border-white/10 overflow-hidden shadow-xs">
       {/* Hidden .docx import input */}
       <input
         ref={fileInputRef}
@@ -289,7 +289,7 @@ export function DocsHome({
       />
 
       {/* TOP BAND: "Start a new document" Gallery (matches screenshot) */}
-      <div className="bg-[#fafafa] dark:bg-[#1b1c1e] pl-14 pr-5 sm:pr-8 lg:pr-14 py-5 border-b border-gray-200/60 dark:border-white/10">
+      <div className="bg-white/45 dark:bg-[#1b1c1e]/45 pl-14 pr-5 sm:pr-8 lg:pr-14 py-5 border-b border-gray-200/60 dark:border-white/10">
         <div className="w-full">
           <div className="flex items-center justify-between gap-3 min-h-8 mb-3.5">
             <h2 className="text-[14px] font-medium text-gray-800 dark:text-gray-200">

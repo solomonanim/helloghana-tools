@@ -159,7 +159,7 @@ export function SheetsHome({
     .sort((a, b) => (sortAlpha ? a.title.localeCompare(b.title) : b.updatedAt - a.updatedAt));
 
   return (
-    <div className="bg-white dark:bg-[#1e1f20] rounded-2xl border border-gray-200/80 dark:border-white/10 overflow-hidden shadow-xs">
+    <div className="bg-transparent rounded-2xl border border-gray-200/80 dark:border-white/10 overflow-hidden shadow-xs">
       {/* Top Bar matching Google Sheets Front Page */}
       <div className="flex flex-wrap items-center justify-between gap-3 pl-14 pr-5 pt-5 pb-3 border-b border-gray-100 dark:border-white/10">
         <div className="relative flex-1 max-w-lg">
@@ -185,7 +185,7 @@ export function SheetsHome({
       </div>
 
       {/* Start a new spreadsheet — Template Gallery Strip */}
-      <div className="bg-[#fafafa] dark:bg-[#1b1c1e] px-6 py-5">
+      <div className="bg-white/45 dark:bg-[#1b1c1e]/45 px-6 py-5">
         <div className="flex items-center justify-between mb-3.5">
           <h3 className="text-sm font-medium text-gray-800 dark:text-gray-200">
             Start a new spreadsheet

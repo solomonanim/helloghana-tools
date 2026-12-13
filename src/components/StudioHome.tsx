@@ -80,9 +80,9 @@ export default function StudioHome({
     );
 
   return (
-    <div className="h-full w-full overflow-y-auto bg-white dark:bg-[#161718] text-gray-900 dark:text-gray-100">
+    <div className="h-full w-full overflow-y-auto bg-transparent text-gray-900 dark:text-gray-100">
       {/* Top Template Gallery Band */}
-      <div className="w-full bg-[#fafafa] dark:bg-[#1b1c1e] border-b border-gray-200/70 dark:border-white/5 pl-14 pr-4 sm:pr-8 py-6">
+      <div className="w-full bg-white/60 dark:bg-[#1b1c1e]/60 backdrop-blur-xs border-b border-gray-200/70 dark:border-white/5 pl-14 pr-4 sm:pr-8 py-6">
         <div className="w-full">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-[15px] font-medium text-gray-800 dark:text-gray-200">

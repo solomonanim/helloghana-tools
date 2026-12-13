@@ -255,7 +255,7 @@ export default function CommunityHubView({
   const selectedPost = posts.find((p) => p.id === selectedPostId) || null;
 
   return (
-    <div className="h-full w-full overflow-y-auto bg-white dark:bg-[#161718] text-gray-900 dark:text-gray-100">
+    <div className="h-full w-full overflow-y-auto bg-transparent text-gray-900 dark:text-gray-100">
       <div className="w-full px-4 sm:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left Main Feed */}
         <div className="order-2 lg:order-1 lg:col-span-8 space-y-5">
