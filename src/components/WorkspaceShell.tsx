@@ -176,9 +176,6 @@ export function WorkspaceShell() {
   } | null>(null);
   const [sharedFormMode, setSharedFormMode] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
-  const preGraphixThemeRef = useRef<"light" | "dark" | null>(null);
-  const activeToolIdRef = useRef<string | null>(null);
-  activeToolIdRef.current = activeToolId;
   const [dataSaver, setDataSaver] = useState(false);
   const [isOffline, setIsOffline] = useState(false);
   const [saveToast, setSaveToast] = useState<string | null>(null);
@@ -188,14 +185,8 @@ export function WorkspaceShell() {
   // Load persisted state + projects + PWA listeners
   useEffect(() => {
     getKV<"light" | "dark">("theme", "light").then((savedTheme) => {
-      if (activeToolIdRef.current === "graphix-studio") {
-        preGraphixThemeRef.current = savedTheme;
-        setTheme("dark");
-        document.documentElement.classList.toggle("dark", true);
-      } else {
-        setTheme(savedTheme);
-        document.documentElement.classList.toggle("dark", savedTheme === "dark");
-      }
+      setTheme(savedTheme);
+      document.documentElement.classList.toggle("dark", savedTheme === "dark");
     });
 
     getKV<boolean>("dataSaver", false).then(setDataSaver);
@@ -319,29 +310,8 @@ export function WorkspaceShell() {
     };
   }, []);
 
-  // Automatically switch to dark mode when in Graphix Studio, and restore previous theme on exit
-  useEffect(() => {
-    if (activeToolId === "graphix-studio") {
-      if (preGraphixThemeRef.current === null) {
-        preGraphixThemeRef.current = theme;
-      }
-      if (theme !== "dark") {
-        setTheme("dark");
-      }
-      document.documentElement.classList.toggle("dark", true);
-    } else if (preGraphixThemeRef.current !== null) {
-      const prevTheme = preGraphixThemeRef.current;
-      preGraphixThemeRef.current = null;
-      setTheme(prevTheme);
-      document.documentElement.classList.toggle("dark", prevTheme === "dark");
-    }
-  }, [activeToolId]);
-
   const handleToggleTheme = () => {
     const next = theme === "light" ? "dark" : "light";
-    if (activeToolId === "graphix-studio") {
-      preGraphixThemeRef.current = null;
-    }
     setTheme(next);
     document.documentElement.classList.toggle("dark", next === "dark");
     setKV("theme", next);
