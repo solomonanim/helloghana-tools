@@ -2,20 +2,20 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 export const metadata = {
-  title: "Terms of Use — Hello Ghana",
-  description: "Terms of Use for Hello Ghana Student Workspace.",
+  title: "Terms of Use — Toolx - Hello Ghana",
+  description: "Terms of Use for Toolx - Hello Ghana (https://toolx.helloghana.app).",
 };
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-white dark:bg-[#131314] text-gray-900 dark:text-gray-100">
+    <div className="min-h-screen bg-transparent text-gray-900 dark:text-gray-100">
       <div className="max-w-3xl mx-auto px-5 py-10 space-y-8">
         <div className="flex items-center justify-between border-b border-gray-200 dark:border-white/10 pb-5">
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
           >
-            <ArrowLeft className="w-4 h-4" /> Back to Hello Ghana
+            <ArrowLeft className="w-4 h-4" /> Back to Toolx - Hello Ghana
           </Link>
           <span className="text-xs text-gray-500">Last updated: December 6, 2026</span>
         </div>

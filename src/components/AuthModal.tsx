@@ -489,6 +489,28 @@ export function AuthModal({
                   </button>
                 </div>
               </div>
+
+              <p className="pt-1 text-center text-[11px] text-gray-500 dark:text-gray-400">
+                Before using Toolx - Hello Ghana, review our{" "}
+                <a
+                  href="/terms"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-amber-600 dark:text-amber-400 hover:underline"
+                >
+                  Terms of Service
+                </a>{" "}
+                and{" "}
+                <a
+                  href="/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-amber-600 dark:text-amber-400 hover:underline"
+                >
+                  Privacy Policy
+                </a>
+                .
+              </p>
             </form>
           )}
         </div>

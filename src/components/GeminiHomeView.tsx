@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import Link from "next/link";
 import {
   ChevronDown,
   Download,
@@ -456,10 +457,20 @@ export function GeminiHomeView({
           </div>
         </form>
 
-        {/* Subtle Footer Note */}
-        <p className="mt-4 text-[11.5px] text-gray-500 dark:text-gray-400">
-          Built with Love for Ghana · {TOOL_REGISTRY.length} local browser tools
-        </p>
+        {/* Subtle Copyright & Legal Footer */}
+        <footer className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11.5px] text-gray-500 dark:text-gray-400">
+          <span>© {new Date().getFullYear()} Toolx - Hello Ghana</span>
+          <span>·</span>
+          <span>{TOOL_REGISTRY.length} local browser tools</span>
+          <span>·</span>
+          <Link href="/privacy" className="hover:text-gray-900 dark:hover:text-white hover:underline">
+            Privacy Policy
+          </Link>
+          <span>·</span>
+          <Link href="/terms" className="hover:text-gray-900 dark:hover:text-white hover:underline">
+            Terms of Service
+          </Link>
+        </footer>
       </main>
     </div>
   );
