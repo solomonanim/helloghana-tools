@@ -223,6 +223,17 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
     samplePrompt: "Design an SRC campaign poster with a QR code",
     component: lazy(() => import("./design/PosterStudioTool")),
   },
+  {
+    id: "qr-code-studio",
+    name: "QR Code Studio",
+    shortName: "QR Code",
+    category: "design",
+    description: "Generate custom PNG/SVG QR codes for links, Wi-Fi, vCards, WhatsApp & MoMo, plus batch ZIP export and scanner.",
+    keywords: ["qr", "qr code", "barcode", "wifi qr", "vcard", "whatsapp qr", "momo qr", "generator", "svg", "scan"],
+    badge: "PNG/SVG",
+    samplePrompt: "Generate a custom QR code for my website, Wi-Fi, or MoMo",
+    component: lazy(() => import("./design/QrCodeStudioTool")),
+  },
 
   // 4. Academic Integrity & Writing Suite
   {
