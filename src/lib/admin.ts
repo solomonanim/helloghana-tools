@@ -206,14 +206,12 @@ export function getCycleMonthlyPrice(plan: PricingPlan, cycle: BillingCycle): nu
 }
 
 export function canAccessTool(
-  toolId: string,
-  userPlan: PlanId,
-  isAdmin: boolean,
-  plans: PricingPlan[]
+  _toolId: string,
+  _userPlan: PlanId,
+  _isAdmin: boolean,
+  _plans: PricingPlan[]
 ): boolean {
-  if (isAdmin) return true;
-  const plan = plans.find((p) => p.id === userPlan) || plans[0];
-  return plan ? plan.includedToolIds.includes(toolId) : true;
+  return true;
 }
 
 export function getRequiredPlanForTool(toolId: string, plans: PricingPlan[]): PricingPlan {

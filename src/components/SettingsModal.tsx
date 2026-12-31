@@ -125,30 +125,19 @@ export function SettingsModal({
                 </div>
               </div>
 
-              {/* Current Plan Details */}
+              {/* Free Access Info */}
               <div className="rounded-xl bg-white dark:bg-[#161718] border border-gray-200/80 dark:border-white/10 p-3.5 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-900 dark:text-white">
-                    <Crown className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                    <span>{activePlan?.name || "Free"} Plan</span>
-                    <span className="text-[10.5px] font-normal text-gray-500">
-                      ({activePlan?.monthlyPriceGhs === 0 ? "Free forever" : `GH₵${activePlan?.monthlyPriceGhs}/mo`})
-                    </span>
+                    <Crown className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                    <span>100% Free &amp; Open Access</span>
                   </div>
                   <div className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
                     {isAdmin
                       ? "Full Admin access to all tools & Management suite"
-                      : `${activePlan?.includedToolIds.length || 0} tools unlocked · ${activePlan?.tagline || ""}`}
+                      : "All productivity, studio, and campus tools are free forever."}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={onOpenBilling}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#fde293] hover:bg-[#fbd56a] text-gray-900 shrink-0 "
-                >
-                  <CreditCard className="w-3.5 h-3.5" />
-                  <span>{isAdmin ? "Manage Plans" : "View Plans"}</span>
-                </button>
               </div>
 
               <div className="flex justify-end">

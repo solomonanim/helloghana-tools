@@ -155,14 +155,6 @@ export function GeminiHomeView({
           </button>
           <button
             type="button"
-            onClick={() => onSelectAdminSection("pricing")}
-            className="flex items-center gap-2 px-2 py-1.5 rounded-lg text-[12px] font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100/80 dark:hover:bg-white/10 transition-colors text-left"
-          >
-            <Wallet className="w-3.5 h-3.5 text-gray-400" />
-            <span>Plans</span>
-          </button>
-          <button
-            type="button"
             onClick={onInstallApp}
             className="flex items-center gap-2 px-2 py-1.5 rounded-lg text-[12px] font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100/80 dark:hover:bg-white/10 transition-colors text-left"
           >
@@ -217,17 +209,6 @@ export function GeminiHomeView({
             >
               <Users className="w-4 h-4 text-gray-400" />
               <span>Community</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileNavOpen(false);
-                onSelectAdminSection("pricing");
-              }}
-              className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100/80 dark:hover:bg-white/10 text-left"
-            >
-              <Wallet className="w-4 h-4 text-gray-400" />
-              <span>Plans</span>
             </button>
             <button
               type="button"
