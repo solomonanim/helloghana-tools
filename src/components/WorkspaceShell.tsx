@@ -1376,7 +1376,7 @@ export function WorkspaceShell() {
             )}
             <div
               className={`flex-1 min-h-0 overflow-hidden ${
-                !["word-editor", "slides-maker", "spreadsheet-studio", "graphics-studio", "graphix-studio", "poster-studio", "pdf-editor-studio", "forms-studio", "videos-studio"].includes(activeTool.id)
+                !["word-editor", "slides-maker", "spreadsheet-studio", "graphics-studio", "graphix-studio", "poster-studio", "site-builder", "pdf-editor-studio", "forms-studio", "videos-studio"].includes(activeTool.id)
                   ? "pt-16"
                   : ""
               }`}

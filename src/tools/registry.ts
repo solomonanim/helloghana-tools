@@ -234,6 +234,17 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
     samplePrompt: "Generate a custom QR code for my website, Wi-Fi, or MoMo",
     component: lazy(() => import("./design/QrCodeStudioTool")),
   },
+  {
+    id: "site-builder",
+    name: "SitePress AI (WordPress Builder)",
+    shortName: "SitePress AI",
+    category: "design",
+    description: "AI-powered WordPress-style site builder with pages, Gutenberg blocks, CMS blog posts, themes, plugins, and HTML/ZIP export.",
+    keywords: ["website", "site builder", "wordpress", "ai website", "landing page", "blog", "cms", "html", "web design"],
+    badge: "AI SITE",
+    samplePrompt: "Build a WordPress-style business or school website with AI",
+    component: lazy(() => import("./design/SiteBuilderTool")),
+  },
 
   // 4. Academic Integrity & Writing Suite
   {
@@ -298,10 +309,10 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
     name: "Exam & Test Scheduler",
     shortName: "Exam Scheduler",
     category: "study",
-    description: "Schedule timed exams and share Bluebook-style full-screen lockdown links that pause all other distractions.",
-    keywords: ["exam", "test", "schedule", "bluebook", "lockdown", "proctor", "quiz", "timed", "wassce", "assessment"],
+    description: "Schedule timed exams and share Exambook-style full-screen lockdown links that pause all other distractions.",
+    keywords: ["exam", "test", "schedule", "exambook", "lockdown", "proctor", "quiz", "timed", "wassce", "assessment"],
     badge: "EXAM",
-    samplePrompt: "Schedule a timed Bluebook lockdown exam and generate a shareable link",
+    samplePrompt: "Schedule a timed Exambook lockdown exam and generate a shareable link",
     component: lazy(() => import("./study/ExamSchedulerTool")),
   },
 

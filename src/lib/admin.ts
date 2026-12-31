@@ -101,6 +101,7 @@ export const DEFAULT_PRICING_PLANS: PricingPlan[] = [
       "scientific-calculator",
       "timetable-pomodoro",
       "flashcards-quiz",
+      "site-builder",
     ],
   },
   {
@@ -129,6 +130,7 @@ export const DEFAULT_PRICING_PLANS: PricingPlan[] = [
       "gpa-calculator",
       "timetable-pomodoro",
       "cv-builder",
+      "site-builder",
     ],
   },
   {
@@ -162,6 +164,7 @@ export const DEFAULT_PRICING_PLANS: PricingPlan[] = [
       "gpa-calculator",
       "timetable-pomodoro",
       "cv-builder",
+      "site-builder",
     ],
   },
 ];
