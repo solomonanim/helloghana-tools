@@ -381,8 +381,6 @@ export function Sidebar({
                 {(
                   [
                     { id: "users", label: "Users", icon: <Users className="w-4 h-4" /> },
-                    { id: "pricing", label: "Pricing", icon: <Banknote className="w-4 h-4" /> },
-                    { id: "payments", label: "Payments", icon: <Receipt className="w-4 h-4" /> },
                     { id: "events", label: "Events", icon: <Calendar className="w-4 h-4" /> },
                   ] as const
                 ).map((item) => (

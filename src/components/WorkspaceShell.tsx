@@ -379,21 +379,7 @@ export function WorkspaceShell() {
   }, []);
 
   const launchToolDirect = useCallback(
-    (toolId: string, files: File[] = [], prompt = "", overridePlan?: PlanId, overrideAdmin?: boolean) => {
-      const effectiveAdmin = overrideAdmin ?? isAdmin;
-      const effectivePlan = overridePlan ?? currentUserPlan;
-      if (!canAccessTool(toolId, effectivePlan, effectiveAdmin, plans)) {
-        const reqPlan = getRequiredPlanForTool(toolId, plans);
-        const tool = getToolById(toolId);
-        setActiveToolId(null);
-        setActiveCategory(null);
-        setChatMessages([]);
-        setActiveAdminSection("pricing");
-        setMobileMenuOpen(false);
-        setSaveToast(`${tool?.name || "This tool"} requires the ${reqPlan.name} plan`);
-        setTimeout(() => setSaveToast(null), 3200);
-        return;
-      }
+    (toolId: string, files: File[] = [], prompt = "") => {
       toolBackHandlerRef.current = null;
       setActiveAdminSection(null);
       setCommunityOpen(false);
@@ -405,7 +391,7 @@ export function WorkspaceShell() {
       setSidebarExpanded(false);
       setMobileMenuOpen(false);
     },
-    [isAdmin, currentUserPlan, plans]
+    []
   );
 
   const openTool = useCallback(
@@ -434,7 +420,7 @@ export function WorkspaceShell() {
     if (pendingTool) {
       const next = pendingTool;
       setPendingTool(null);
-      launchToolDirect(next.toolId, next.files, next.prompt, plan, adminFlag);
+      launchToolDirect(next.toolId, next.files, next.prompt);
     }
   };
 

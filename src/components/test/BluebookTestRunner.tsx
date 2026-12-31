@@ -305,16 +305,16 @@ export function BluebookTestRunner({
   // 1. CHECK-IN GATE (Full-screen distraction-free entry)
   if (phase === "checkin") {
     return (
-      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 text-slate-900 flex flex-col items-center justify-center p-4 sm:p-8">
-        <div className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-xl overflow-hidden">
-          <div className="bg-slate-900 text-white px-6 py-5 flex items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-300 mb-1">
-                <Lock className="w-3.5 h-3.5" />
-                <span>Exambook Secure Testing Mode</span>
+      <div className="fixed inset-0 z-50 h-[100dvh] overflow-y-auto overscroll-contain bg-slate-50 text-slate-900 p-3 sm:p-8 flex flex-col">
+        <div className="w-full max-w-2xl mx-auto my-auto rounded-2xl border border-slate-200 bg-white shadow-xl overflow-hidden shrink-0">
+          <div className="bg-slate-900 text-white px-4 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-blue-300 mb-1.5">
+                <Lock className="w-3.5 h-3.5 shrink-0" />
+                <span>Exambook Secure Testing</span>
                 {exam.subject && <span>· {exam.subject}</span>}
               </div>
-              <h1 className="text-xl sm:text-2xl font-bold">{exam.title}</h1>
+              <h1 className="text-lg sm:text-2xl font-bold leading-snug">{exam.title}</h1>
               <p className="text-xs text-slate-300 mt-1">
                 {exam.courseCode} · Instructor: {exam.instructor}
               </p>
@@ -323,7 +323,7 @@ export function BluebookTestRunner({
               <button
                 type="button"
                 onClick={onExit}
-                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 shrink-0"
+                className="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 shrink-0 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 Exit Preview
@@ -331,7 +331,7 @@ export function BluebookTestRunner({
             )}
           </div>
 
-          <form onSubmit={handleStartExam} className="p-6 sm:p-8 space-y-5">
+          <form onSubmit={handleStartExam} className="p-4 sm:p-8 space-y-4 sm:space-y-5">
             <div className="grid grid-cols-3 gap-3 text-center">
               <div className="rounded-xl bg-slate-50 border border-slate-200 p-3">
                 <div className="text-[11px] uppercase tracking-wide text-slate-500 font-medium">
@@ -454,8 +454,8 @@ export function BluebookTestRunner({
     );
 
     return (
-      <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-50 text-slate-900 flex flex-col items-center justify-center p-4 sm:p-8">
-        <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white shadow-xl p-6 sm:p-8 text-center space-y-5">
+      <div className="fixed inset-0 z-50 h-[100dvh] overflow-y-auto overscroll-contain bg-slate-50 text-slate-900 flex flex-col p-3 sm:p-8">
+        <div className="w-full max-w-xl mx-auto my-auto rounded-2xl border border-slate-200 bg-white shadow-xl p-5 sm:p-8 text-center space-y-5 shrink-0">
           <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-8 h-8" />
           </div>
@@ -559,7 +559,7 @@ export function BluebookTestRunner({
   return (
     <div
       className={cn(
-        "fixed inset-0 z-50 flex flex-col bg-white text-slate-900",
+        "fixed inset-0 z-50 h-[100dvh] flex flex-col bg-white text-slate-900",
         exam.blockCopyPaste && "select-none"
       )}
     >
@@ -629,9 +629,9 @@ export function BluebookTestRunner({
       </header>
 
       {/* Main Question Stage */}
-      <main className="flex-1 overflow-y-auto flex flex-col items-center justify-center px-4 py-8 sm:px-8">
+      <main className="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col px-4 py-6 sm:px-8 sm:py-8">
         {currentQ && (
-          <div className="w-full max-w-3xl space-y-6">
+          <div className="w-full max-w-3xl mx-auto my-auto space-y-5 sm:space-y-6">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-2">
                 <span className="px-2.5 py-1 rounded-md bg-slate-900 text-white text-xs font-bold">
@@ -839,27 +839,30 @@ export function BluebookTestRunner({
       </main>
 
       {/* Bottom Navigation Bar */}
-      <footer className="h-16 border-t border-slate-200 px-4 sm:px-6 flex items-center justify-between bg-white shrink-0 relative">
+      <footer className="h-16 border-t border-slate-200 px-3 sm:px-6 flex items-center justify-between gap-2 bg-white shrink-0 relative">
         <button
           type="button"
           disabled={currentQIdx === 0}
           onClick={() => setCurrentQIdx((i) => Math.max(0, i - 1))}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 disabled:opacity-40 hover:bg-slate-50 cursor-pointer"
+          className="inline-flex items-center gap-1 px-3 sm:px-4 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 disabled:opacity-40 hover:bg-slate-50 cursor-pointer shrink-0"
         >
           <ChevronLeft className="w-4 h-4" />
-          Back
+          <span className="hidden xs:inline sm:inline">Back</span>
         </button>
 
-        <div className="relative">
+        <div className="relative min-w-0">
           <button
             type="button"
             onClick={() => setNavPopoverOpen((o) => !o)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-semibold text-slate-800 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs sm:text-sm font-semibold text-slate-800 cursor-pointer"
           >
-            <span>
+            <span className="sm:hidden">
+              {currentQIdx + 1}/{exam.questions.length} ({answeredCount})
+            </span>
+            <span className="hidden sm:inline">
               Question {currentQIdx + 1} / {exam.questions.length} ({answeredCount} answered)
             </span>
-            <ChevronDown className="w-4 h-4" />
+            <ChevronDown className="w-4 h-4 shrink-0" />
           </button>
 
           {navPopoverOpen && (

@@ -55,6 +55,7 @@ export default function SiteBuilderTool(_props: ToolWorkspaceProps) {
   const [activePageId, setActivePageId] = useState<string>(INITIAL_SITE.pages[0].id);
   const [section, setSection] = useState<AdminSection>("ai");
   const [viewport, setViewport] = useState<"desktop" | "tablet" | "mobile">("desktop");
+  const [mobilePane, setMobilePane] = useState<"editor" | "preview">("editor");
 
   // AI Generator state
   const [brandInput, setBrandInput] = useState("Accra Tech Academy");
@@ -313,9 +314,9 @@ export default function SiteBuilderTool(_props: ToolWorkspaceProps) {
   };
 
   return (
-    <div className="h-[calc(100vh-4rem)] flex flex-col bg-gray-50 dark:bg-gray-950">
+    <div className="h-full flex flex-col bg-gray-50 dark:bg-gray-950 overflow-hidden">
       {/* Top WordPress-Style Action Bar */}
-      <header className="h-14 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 px-4 flex items-center justify-between gap-3 shrink-0">
+      <header className="min-h-14 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
             <Globe className="w-4 h-4" />
@@ -411,10 +412,43 @@ export default function SiteBuilderTool(_props: ToolWorkspaceProps) {
         </div>
       </header>
 
+      {/* Mobile Edit / Preview Switcher */}
+      <div className="lg:hidden flex items-center gap-1 p-2 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shrink-0">
+        <button
+          type="button"
+          onClick={() => setMobilePane("editor")}
+          className={cn(
+            "flex-1 py-1.5 rounded-lg text-xs font-semibold cursor-pointer",
+            mobilePane === "editor"
+              ? "bg-blue-600 text-white"
+              : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300"
+          )}
+        >
+          Editor &amp; AI
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobilePane("preview")}
+          className={cn(
+            "flex-1 py-1.5 rounded-lg text-xs font-semibold cursor-pointer",
+            mobilePane === "preview"
+              ? "bg-blue-600 text-white"
+              : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300"
+          )}
+        >
+          Live Preview
+        </button>
+      </div>
+
       {/* Main Split Workspace: WP Admin Left + Live Canvas Right */}
-      <div className="flex-1 flex min-h-0 overflow-hidden">
+      <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
         {/* WordPress-style Left Admin Navigation */}
-        <aside className="w-14 sm:w-48 border-r border-gray-200 dark:border-gray-800 bg-slate-900 text-slate-200 flex flex-col p-2 gap-1 shrink-0">
+        <aside
+          className={cn(
+            "lg:w-48 border-b lg:border-b-0 lg:border-r border-gray-200 dark:border-gray-800 bg-slate-900 text-slate-200 flex lg:flex-col p-2 gap-1 shrink-0 overflow-x-auto",
+            mobilePane === "preview" ? "hidden lg:flex" : "flex"
+          )}
+        >
           {(
             [
               { id: "ai", icon: Wand2, label: "AI Site Wizard" },
@@ -432,21 +466,26 @@ export default function SiteBuilderTool(_props: ToolWorkspaceProps) {
                 type="button"
                 onClick={() => setSection(item.id)}
                 className={cn(
-                  "flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer",
+                  "flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0",
                   section === item.id
                     ? "bg-blue-600 text-white"
                     : "text-slate-300 hover:bg-slate-800"
                 )}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                <span className="hidden sm:inline truncate">{item.label}</span>
+                <span className="truncate">{item.label}</span>
               </button>
             );
           })}
         </aside>
 
         {/* Middle Inspector / Editor Panel */}
-        <div className="w-80 sm:w-96 border-r border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-y-auto p-4 space-y-4 shrink-0">
+        <div
+          className={cn(
+            "w-full lg:w-96 border-r border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-y-auto overscroll-contain p-4 space-y-4 flex-1 lg:flex-none min-h-0",
+            mobilePane === "preview" ? "hidden lg:block" : "block"
+          )}
+        >
           {/* 1. AI SITE WIZARD */}
           {section === "ai" && (
             <form onSubmit={handleGenerateAiSite} className="space-y-4">
@@ -893,15 +932,20 @@ export default function SiteBuilderTool(_props: ToolWorkspaceProps) {
         </div>
 
         {/* Live Responsive Preview Canvas */}
-        <div className="flex-1 overflow-auto p-4 sm:p-6 flex justify-center bg-gray-100 dark:bg-gray-950">
+        <div
+          className={cn(
+            "flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 sm:p-6 flex justify-center bg-gray-100 dark:bg-gray-950",
+            mobilePane === "editor" ? "hidden lg:flex" : "flex"
+          )}
+        >
           <div
             className={cn(
-              "bg-white rounded-2xl shadow-xl border border-gray-200 dark:border-gray-800 overflow-y-auto transition-all duration-200 h-full",
+              "bg-white rounded-2xl shadow-xl border border-gray-200 dark:border-gray-800 overflow-y-auto overscroll-contain transition-all duration-200 w-full min-h-full",
               viewport === "desktop"
                 ? "w-full"
                 : viewport === "tablet"
-                ? "w-[768px] max-w-full"
-                : "w-[390px] max-w-full"
+                ? "lg:w-[768px] max-w-full"
+                : "lg:w-[390px] max-w-full"
             )}
           >
             {activeSite && (
