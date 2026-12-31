@@ -285,7 +285,7 @@ export function GeminiHomeView({
       </div>
 
       {/* Main Centered Canvas */}
-      <main className="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 pt-20 pb-10">
+      <main className="relative z-10 min-h-dvh flex flex-col items-center justify-start sm:justify-center px-3 sm:px-6 pt-20 pb-12">
         {/* Headline + Subtitle */}
         <div className="text-center max-w-2xl mx-auto">
           <h1 className="text-[32px] sm:text-[44px] font-semibold tracking-[-0.03em] leading-[1.12] text-[#111827] dark:text-white">
@@ -298,59 +298,10 @@ export function GeminiHomeView({
           </p>
         </div>
 
-        {/* 4 Overlapping Tilted Showcase Cards */}
-        <div className="mt-9 sm:mt-11 flex items-center justify-center flex-wrap sm:flex-nowrap gap-3 sm:gap-0 px-2">
-          {TILTED_CARDS.map((card, idx) => (
-            <button
-              key={card.category}
-              type="button"
-              onClick={() => onSelectCategory(card.category)}
-              className={cn(
-                "group relative w-[165px] sm:w-[190px] rounded-[20px] bg-white dark:bg-[#1e1f20] p-2.5 border border-gray-200/80 dark:border-white/10 shadow-[0_10px_28px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)] text-left transition-all duration-200 hover:-translate-y-2 hover:z-30 hover:shadow-xl focus:outline-none",
-                idx > 0 && "sm:-ml-3.5",
-                card.tiltClass
-              )}
-              style={{ zIndex: idx + 1 }}
-            >
-              {/* Card Image */}
-              <div className="aspect-[4/3] w-full rounded-xl overflow-hidden bg-gray-100 dark:bg-white/5">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={card.image}
-                  alt={`${card.titleLead} ${card.titleItalic}`}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
-
-              {/* 4 Swatch Dots */}
-              <div className="flex items-center gap-1.5 mt-2.5 px-0.5">
-                {card.swatches.map((hex) => (
-                  <span
-                    key={hex}
-                    className="w-3.5 h-3.5 rounded-full border border-black/5 dark:border-white/10"
-                    style={{ backgroundColor: hex }}
-                  />
-                ))}
-              </div>
-
-              {/* Card Title + Description */}
-              <div className="mt-2 px-0.5 pb-1">
-                <div className="text-[13.5px] font-semibold text-gray-900 dark:text-white leading-tight">
-                  {card.titleLead}{" "}
-                  <span className="italic font-medium">{card.titleItalic}</span>
-                </div>
-                <p className="mt-1 text-[11px] text-gray-500 dark:text-gray-400 leading-snug line-clamp-2">
-                  {card.desc}
-                </p>
-              </div>
-            </button>
-          ))}
-        </div>
-
-        {/* Bottom Rounded Prompt Box */}
+        {/* Rounded Prompt Box */}
         <form
           onSubmit={handleSubmit}
-          className="mt-10 sm:mt-12 w-full max-w-[540px] rounded-[22px] bg-white dark:bg-[#1e1f20] border border-gray-200/85 dark:border-white/10 shadow-[0_8px_28px_rgba(0,0,0,0.06)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.45)] p-3.5"
+          className="mt-8 sm:mt-10 w-full max-w-[580px] rounded-[22px] bg-white dark:bg-[#1e1f20] border border-gray-200/85 dark:border-white/10 shadow-[0_8px_28px_rgba(0,0,0,0.06)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.45)] p-3.5"
         >
           <input
             ref={fileInputRef}
@@ -437,6 +388,50 @@ export function GeminiHomeView({
             </button>
           </div>
         </form>
+
+        {/* 4 Straight Full-Width Enlarged Showcase Cards */}
+        <div className="mt-8 sm:mt-12 w-full px-0 sm:px-4 lg:px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          {TILTED_CARDS.map((card) => (
+            <button
+              key={card.category}
+              type="button"
+              onClick={() => onSelectCategory(card.category)}
+              className="group relative w-full flex flex-col justify-start rounded-[22px] bg-white dark:bg-[#1e1f20] p-1 border border-gray-200/80 dark:border-white/10 shadow-[0_10px_28px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)] text-left transition-all duration-200 hover:-translate-y-1.5 hover:shadow-xl focus:outline-none cursor-pointer"
+            >
+              {/* Card Image */}
+              <div className="aspect-[4/3] w-full rounded-[18px] overflow-hidden bg-gray-100 dark:bg-white/5 shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={card.image}
+                  alt={`${card.titleLead} ${card.titleItalic}`}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+              </div>
+
+              {/* 4 Swatch Dots */}
+              <div className="flex items-center gap-2 mt-3.5 px-2.5">
+                {card.swatches.map((hex) => (
+                  <span
+                    key={hex}
+                    className="w-4 h-4 rounded-full border border-black/5 dark:border-white/10"
+                    style={{ backgroundColor: hex }}
+                  />
+                ))}
+              </div>
+
+              {/* Card Title + Description */}
+              <div className="mt-2.5 px-2.5 pb-3">
+                <div className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white leading-tight">
+                  {card.titleLead}{" "}
+                  <span className="italic font-medium">{card.titleItalic}</span>
+                </div>
+                <p className="mt-1.5 text-xs sm:text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
+                  {card.desc}
+                </p>
+              </div>
+            </button>
+          ))}
+        </div>
 
         {/* Subtle Copyright & Legal Footer */}
         <footer className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11.5px] text-gray-500 dark:text-gray-400">
