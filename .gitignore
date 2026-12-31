@@ -42,3 +42,4 @@ next-env.d.ts
 # local upstream reference folders
 /docs/
 /Stirling-PDF-main/
+/test/
